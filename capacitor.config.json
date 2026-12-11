@@ -1,0 +1,9 @@
+{
+  "appId": "uz.astratech.mockito",
+  "appName": "Mockito",
+  "webDir": "dist",
+  "plugins": {
+    "CapacitorHttp": { "enabled": true },
+    "SystemBars": { "style": "LIGHT" }
+  }
+}

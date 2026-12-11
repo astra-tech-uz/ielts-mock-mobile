@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Mockito</string>
+    <string name="title_activity_main">Mockito</string>
+    <string name="package_name">uz.astratech.mockito</string>
+    <string name="custom_url_scheme">uz.astratech.mockito</string>
+</resources>
