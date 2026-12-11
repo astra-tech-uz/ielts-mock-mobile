@@ -1,0 +1,47 @@
+name: Release
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    env:
+      ANDROID_KEYSTORE_FILE: ${{ github.workspace }}/android/app/mockito.jks
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: gradle
+      - name: Read the signing key
+        env:
+          ANDROID_KEYSTORE: ${{ secrets.ANDROID_KEYSTORE }}
+        run: |
+          test -n "$ANDROID_KEYSTORE" || { echo "::error::Set the ANDROID_KEYSTORE secret. See the README."; exit 1; }
+          echo "$ANDROID_KEYSTORE" | base64 --decode > "$ANDROID_KEYSTORE_FILE"
+      - run: npm ci
+      - run: npm run sync
+        env:
+          VITE_API_URL: ${{ vars.VITE_API_URL }}
+      - name: Build the app
+        working-directory: android
+        env:
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+        run: ./gradlew assembleRelease
+      - name: Publish the app
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version=$(jq -r .version package.json)
+          mv android/app/build/outputs/apk/release/app-release.apk "Mockito_$version.apk"
+          gh release create "v$version" "Mockito_$version.apk" \
+            --target "$GITHUB_SHA" --title "Mockito $version" --generate-notes
